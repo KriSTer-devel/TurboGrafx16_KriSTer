@@ -1,0 +1,57 @@
+# Bitstreams, firmware, and compiled outputs
+*.bit
+*.bin
+*.bit.bin
+*.rbf
+*.dtbo
+*.xsa
+*.dcp
+*.elf
+*.o
+*.a
+*.so
+
+# ROMs, BIOSes, and disk/cartridge images (NEVER commit copyrighted media)
+*.rom
+*.nes
+*.sfc
+*.smc
+*.smd
+roms/*.md
+games/*.md
+*.gen
+*.pce
+*.gb
+*.gbc
+*.gba
+*.sms
+*.gg
+*.a78
+*.neo
+*.dsk
+*.tap
+*.tzx
+*.d64
+*.prg
+*.zip
+*.7z
+*.chd
+*.cue
+*.iso
+*.img
+
+# Screenshots and captures
+*.png
+*.jpg
+*.jpeg
+*.bmp
+
+# Vivado & simulation build outputs
+vivado/
+*.log
+*.jou
+*.vcd
+*.fst
+.Xil/
+obj_dir/
+__pycache__/

@@ -1,0 +1,23 @@
+{
+  "core_id": "tg16",
+  "krister_repo": "https://github.com/KriSTer-devel/TurboGrafx16_KriSTer",
+  "name": "TurboGrafx-16 / PC Engine",
+  "category": "Console",
+  "upstream_repo": "https://github.com/MiSTer-devel/TurboGrafx16_MiSTer.git",
+  "upstream_commit": "604c8c720826a8114d42942a3836eafb3d6675c9",
+  "template_repo": "https://github.com/KriSTer-devel/Template_KriSTer",
+  "main_repo": "https://github.com/KriSTer-devel/Main_KriSTer",
+  "vivado_tcl": "kv260/build_tg16_kv260.tcl",
+  "rtl_file_count": 14,
+  "pll": {
+    "vco_mhz": 902.083,
+    "err_pct": 0.0084,
+    "mult_f": 54.125,
+    "divclk_divide": 3,
+    "clk0_divide_f": 10.5,
+    "clk1_divide": 21,
+    "clk2_divide": 11
+  },
+  "verification_status": "VERIFIED LIVE HDMI PASS",
+  "hdmi_status": "256x224 @ 59.82 Hz, AXI_ERR=0"
+}

@@ -1,0 +1,15 @@
+# KV260 Drop-In MiSTer Core Manifest: TurboGrafx-16 / TurboGrafx-CD (Turbo Duo)
+id=tg16
+name=TurboGrafx-16 / TurboGrafx-CD (Turbo Duo) (MiSTer KV260)
+category=Console
+description=Upstream MiSTer-devel TurboGrafx-16, SuperGrafx & TurboGrafx-CD (Turbo Duo) core ported to AMD Kria KV260 (HuCard PCE/SGX + CD-ROM CUE/CHD via S0,CUECHD; BIOS: /media/fat/games/TGFX16-CD/cd_bios.rom)
+bitstream=/lib/firmware/mister-tg16/mister_tg16_kv260.bit.bin
+dtbo=/lib/firmware/mister-tg16/mister_tg16_kv260.dtbo
+overlay=mister-tg16
+launcher=/usr/local/bin/kv260-hps-daemon
+args=--base 0x80000000 --core tg16
+hps_daemon=1
+hps_base=0x80000000
+config_section=tg16
+nvram_dir=/media/fat/config/nvram/tg16
+enabled=1
