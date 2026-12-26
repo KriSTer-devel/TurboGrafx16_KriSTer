@@ -48,11 +48,11 @@ set rtl_files [list \
   "$repo_root/rtl/p13_psg.vhd" \
   "$upstream_core_dir/rtl/huc6202.vhd" \
   "$repo_root/rtl/p15_huc6270.vhd" \
-  "$upstream_core_dir/rtl/huc6260.vhd" \
-  "$upstream_core_dir/rtl/hps_ext.v" \
+  "$repo_root/rtl/p16_huc6260.vhd" \
+  "$repo_root/rtl/p17_hps_ext.v" \
   "$repo_root/rtl/p18_sdram.v" \
-  "$upstream_core_dir/rtl/ddram.sv" \
-  "$upstream_core_dir/rtl/cache_2way.sv" \
+  "$repo_root/rtl/p19_ddram.sv" \
+  "$repo_root/rtl/p20_cache_2way.sv" \
   "$upstream_core_dir/rtl/dpram.vhd" \
   "$upstream_core_dir/rtl/CEGen.vhd" \
   "$upstream_core_dir/rtl/color_mix.sv" \
@@ -62,8 +62,12 @@ set rtl_files [list \
   "$upstream_core_dir/rtl/xe1ap.v" \
   "$upstream_core_dir/rtl/pce_top.vhd" \
   "$repo_root/rtl/p29_math.sv" \
+  "$repo_root/rtl/voltab.mem" \
+  "$repo_root/rtl/huc6260_palette_init.mem" \
+  "$repo_root/rtl/palette.mem" \
 ]
 add_files -norecurse $rtl_files
+
 foreach f [get_files -filter {FILE_TYPE == Verilog && NAME !~ *bd_wrapper.v}] {
   set fh [open $f r]; set ftxt [read $fh]; close $fh
   regsub -all -line {//.*$} $ftxt "" ftxt_nc
@@ -72,8 +76,9 @@ foreach f [get_files -filter {FILE_TYPE == Verilog && NAME !~ *bd_wrapper.v}] {
   }
 }
 catch { set_property library altera_mf [get_files *altera_mf_components.vhd] }
-catch { set_property is_global_include true [get_files *unit_typedefs.svh] }
-set_property include_dirs [list "$repo_root/rtl" "$upstream_core_dir" "$upstream_core_dir/sys"] [current_fileset]
+catch { set_property file_type {VHDL 2008} [get_files -quiet *bram.vhd] }
+catch { set_property file_type {Memory Initialization Files} [get_files -quiet *.hex] }
+set_property include_dirs [list "$repo_root/rtl" "$upstream_core_dir" "$upstream_core_dir/rtl" "$upstream_core_dir/sys"] [current_fileset]
 
 add_files -fileset constrs_1 -norecurse "$krister_template_dir/vivado/kv260_template.xdc"
 update_compile_order -fileset sources_1
@@ -132,10 +137,7 @@ add_files -norecurse $build_dir/$proj_name.gen/sources_1/bd/mister_tg16_kv260_bd
 set_property top mister_tg16_kv260_bd_wrapper [current_fileset]
 set xdc_clk "$build_dir/core_async_clks.xdc"
 set xfh [open $xdc_clk w]
-puts $xfh {set_clock_groups -asynchronous -group [get_clocks -of_objects [get_pins -hier *u_clk_rst/u_mmcm/CLKOUT0]] -group [get_clocks -of_objects [get_pins -hier *u_clk_rst/u_mmcm_dp/CLKOUT0]]}
-puts $xfh {set core_clks [get_clocks -quiet -of_objects [get_pins -quiet -hier *u_core_emu*/u_mmcm/CLKOUT*]]}
-puts $xfh {if {[llength $core_clks] > 0} { set_clock_groups -asynchronous -group [get_clocks -of_objects [get_pins -hier *u_clk_rst/u_mmcm/CLKOUT0]] -group $core_clks }}
-puts $xfh {if {[llength $core_clks] > 0} { set_clock_groups -asynchronous -group [get_clocks -of_objects [get_pins -hier *u_clk_rst/u_mmcm_dp/CLKOUT0]] -group $core_clks }}
+puts $xfh {set_clock_groups -asynchronous -group [get_clocks -quiet -of_objects [get_pins -quiet -hier -filter {NAME =~ *u_clk/u_mmcm/CLKOUT0}]] -group [get_clocks -quiet -include_generated_clocks -of_objects [get_pins -quiet -hier -filter {NAME =~ *u_clk/u_mmcm_dp/CLKOUT0}]] -group [get_clocks -quiet -include_generated_clocks -of_objects [get_pins -quiet -hier -filter {NAME =~ *u_core_emu*/u_mmcm/CLKOUT*}]]}
 close $xfh
 add_files -fileset constrs_1 -norecurse $xdc_clk
 launch_runs synth_1 -jobs 4

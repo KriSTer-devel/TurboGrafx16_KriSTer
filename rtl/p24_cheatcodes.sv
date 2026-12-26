@@ -19,17 +19,19 @@ module CODES(
 	output logic [DATA_WIDTH - 1:0] genie_data
 );
 
+
 parameter ADDR_WIDTH   = 16; // Not more than 32
 parameter DATA_WIDTH   = 8;  // Not more than 32
 parameter MAX_CODES    = 32;
-
+// Auto-hoisted late localparam/reg/wire decls for Vivado SV
 localparam INDEX_SIZE  = $clog2(MAX_CODES-1); // Number of bits for index, must accomodate MAX_CODES
-
 localparam DATA_S      = DATA_WIDTH - 1;
 localparam COMP_S      = DATA_S + DATA_WIDTH;
 localparam ADDR_S      = COMP_S + ADDR_WIDTH;
 localparam COMP_F_S    = ADDR_S + 1;
 localparam ENA_F_S     = COMP_F_S + 1;
+
+
 
 reg [ENA_F_S:0] codes[MAX_CODES];
 

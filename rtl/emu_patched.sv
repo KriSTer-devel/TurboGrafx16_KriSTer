@@ -178,7 +178,7 @@ input         OSD_STATUS
 	, input  kv260_hps_pkg::kv260_hps_to_core_t kv260_hps_in
 	, output kv260_hps_pkg::kv260_core_to_hps_t kv260_hps_out
 );
-// Auto-hoisted late localparam/reg decls for Vivado SV
+// Auto-hoisted late localparam/reg/wire decls for Vivado SV
 localparam [3:0] comp_f1 = 4;
 localparam [3:0] comp_a1 = 2;
 localparam       comp_x1 = ((32767 * (comp_f1 - 1)) / ((comp_f1 * comp_a1) - 1)) + 1; // +1 to make sure it won't overflow
@@ -194,7 +194,6 @@ reg [15:0] cd_dat;
 reg        cd_data_wr,cd_audio_wr,cd_subcode_wr;
 reg        cd_dat_byte;
 reg        cd_dm;
-reg [15:0] v, v1, v2;
 reg use_sdr = 0;
 reg  [23:0] romwr_a;
 reg  rom_wr = 0;
@@ -215,13 +214,44 @@ reg bk_pending;
 reg bk_ena = 0;
 reg  bk_loading = 0;
 reg  bk_state   = 0;
-reg VDC_BG_EN  = 1;
-reg VDC_SPR_EN = 1;
-reg [1:0] VDC_GRID_EN = 2'd0;
-reg CPU_PAUSE_EN = 0;
-reg PSG_EN  = 1;
-reg CDDA_EN = 1;
-reg ADPCM_EN = 1;
+wire clk_sys, clk_ram;
+wire [63:0] status;
+wire        ioctl_wr;
+wire        forced_scandoubler;
+wire reset;
+wire cart_download;
+wire overscan;
+wire  [35:0] EXT_BUS;
+wire [2:0] r,g,b;
+wire hs,vs;
+wire hbl,vbl;
+wire bw;
+wire ce_vid;
+wire [7:0] R,G,B;
+wire HS,VS;
+wire HBlank,VBlank;
+wire [2:0] scale;
+wire [21:0] rom_rdaddr;
+wire  [7:0] rom_ddata, rom_sdata;
+wire        rom_rd, rom_sdrdy, rom_ddrdy, ram_ddrdy;
+wire sd_wrack, dd_wrack;
+wire gg_avail;
+wire snac;
+wire [1:0] joy_out;
+wire [3:0] joy_in;
+wire xe1_trg1;
+wire xe1_trg2;
+wire xe1_runbtn;
+wire xe1_selbtn;
+wire [3:0] xe1_data;
+wire        mb128_ena;
+wire        mb128_Active;
+wire  [3:0] mb128_Data;
+wire [10:0] bram_addr;
+wire  [7:0] bram_data;
+wire  [7:0] bram_q;
+wire        bram_wr;
+wire        bk_int;
 
 
 
@@ -367,7 +397,6 @@ end
 
 ////////////////////   CLOCKS   ///////////////////
 
-wire clk_sys, clk_ram;
 wire pll_locked;
 
 pll pll
@@ -381,7 +410,6 @@ pll pll
 
 ///////////////////////////////////////////////////
 
-wire [63:0] status;
 wire  [1:0] buttons;
 
 wire [11:0] joy_0, joy_1, joy_2, joy_3, joy_4;
@@ -390,11 +418,9 @@ wire  [7:0] pd_0;
 
 wire        ioctl_download;
 wire  [7:0] ioctl_index;
-wire        ioctl_wr;
 wire [24:0] ioctl_addr;
 wire [15:0] ioctl_dout;
 reg         ioctl_wait;
-wire        forced_scandoubler;
 
 reg  [31:0] sd_lba;
 reg         sd_rd = 0;
@@ -468,7 +494,7 @@ hps_io #(.CONF_STR(CONF_STR), .WIDE(1)) hps_io
 	.EXT_BUS(EXT_BUS)
 );
 
-wire reset = (RESET | status[0] | buttons[1] | bk_loading);
+assign reset = (RESET | status[0] | buttons[1] | bk_loading);
 
 `ifdef DEBUG_PALETTES
 wire palette_download = ioctl_download & (ioctl_index[5:0] == 6'h03 || (ioctl_index[7:6] == 1 && ~|ioctl_index));
@@ -476,12 +502,12 @@ wire palette_download = ioctl_download & (ioctl_index[5:0] == 6'h03 || (ioctl_in
 
 wire code_index      = &ioctl_index;
 wire code_download   = ioctl_download & code_index;
-wire cart_download   = ioctl_download & (ioctl_index[5:0] <= 6'h01);
+assign cart_download = ioctl_download & (ioctl_index[5:0] <= 6'h01);
 wire cd_data_download = ioctl_download & (ioctl_index[5:0] == 6'h02);
 wire cd_audio_download = ioctl_download & (ioctl_index[5:0] == 6'h03);
 wire cd_subcode_download = ioctl_download & (ioctl_index[5:0] == 6'h04);
 
-wire overscan = ~status[17];
+assign overscan = ~status[17];
 
 wire [95:0] cd_comm;
 wire        cd_comm_send;
@@ -591,7 +617,6 @@ pce_top #(LITE) pce_top
 
 //CD communication
 
-wire  [35:0] EXT_BUS;
 reg  [112:0] cd_in = 0;
 wire [112:0] cd_out;
 hps_ext hps_ext
@@ -697,12 +722,7 @@ end
 
 ////////////////////////////  VIDEO  ///////////////////////////////////
 
-wire [2:0] r,g,b;
-wire hs,vs;
-wire hbl,vbl;
-wire bw;
 
-wire ce_vid;
 assign CLK_VIDEO = clk_ram;
 
 reg ce_pix;
@@ -741,8 +761,8 @@ logic [23:0] pal_color;
 dpram #(
 	.addr_width(9),
 	.data_width(24),
-	.mem_init_file("palette.mif")
-) palette_ram (
+	.mem_init_file("palette.mem")
+) palette_ram (.enable_a(1'b1), .cs_a(1'b1), .cs_b(1'b1), 
 	.clock(CLK_VIDEO),
 
 	.address_a({g,r,b}),
@@ -784,11 +804,8 @@ color_mix color_mix
 	.VBlank_out(VBlank)
 );
 
-wire [7:0] R,G,B;
-wire HS,VS;
-wire HBlank,VBlank;
 
-wire [2:0] scale = status[10:8];
+assign scale = status[10:8];
 wire [2:0] sl = scale ? scale - 1'd1 : 3'd0;
 
 assign VGA_SL = sl[1:0];
@@ -814,6 +831,7 @@ video_mixer #(.LINE_LENGTH(560), .GAMMA(1)) video_mixer
 
 
 function [15:0] compr; input [15:0] inp;
+	reg [15:0] v, v1, v2;
 	begin
 		v  = inp[15] ? (~inp) + 1'd1 : inp;
 		v1 = (v < comp_x1[15:0]) ? (v * comp_a1) : (((v - comp_x1[15:0])/comp_f1) + comp_b1[15:0]);
@@ -912,11 +930,8 @@ assign AUDIO_MIX = status[40:39];
 
 ////////////////////////////  MEMORY  //////////////////////////////////
 
-always @(posedge clk_ram) if(~rom_rd) use_sdr <= LITE ? ~status[6] : |sdram_sz[14:0];
+always @(posedge clk_ram) if(~rom_rd) use_sdr <= 1'b0; // [kv260] force HP0 32MB DDRAM for full HuCard + CD/Arcade Card RAM
 
-wire [21:0] rom_rdaddr;
-wire  [7:0] rom_ddata, rom_sdata;
-wire        rom_rd, rom_sdrdy, rom_ddrdy, ram_ddrdy;
 
 assign DDRAM_CLK = clk_ram;
 ddram ddram
@@ -964,7 +979,6 @@ wire [15:0] romwr_d = status[3] ?
 		  ioctl_dout[0], ioctl_dout[1], ioctl_dout[2], ioctl_dout[3], ioctl_dout[4], ioctl_dout[5], ioctl_dout[6], ioctl_dout[7] }
 		: ioctl_dout;
 
-wire sd_wrack, dd_wrack;
 
 always @(posedge clk_sys) begin
 	reg old_download, old_reset;
@@ -1000,7 +1014,6 @@ end
 
 ////////////////////////////  CODES  ///////////////////////////////////
 
-wire gg_avail;
 
 // Code layout:
 // {clock bit, code flags,     32'b address, 32'b compare, 32'b replace}
@@ -1008,7 +1021,7 @@ wire gg_avail;
 // Integer values are in BIG endian byte order, so it up to the loader
 // or generator of the code to re-arrange them correctly.
 
-always_ff @(posedge clk_sys) begin
+always @(posedge clk_sys) begin
 	gg_code[128] <= 1'b0;
 
 	if (code_download & ioctl_wr) begin
@@ -1150,7 +1163,7 @@ always @(posedge clk_sys) begin : input_block
 	end
 end
 
-wire snac = status[13];
+assign snac = status[13];
 
 // Index Name    HDMI System
 // 0   = D+    = 2  = d1/right/2
@@ -1178,16 +1191,10 @@ always @(posedge clk_sys) begin
 	snac_clr <= |clsr;
 end
 
-wire [1:0] joy_out;
-wire [3:0] joy_in = snac ? snac_dat : (mb128_ena & mb128_Active) ? mb128_Data : joy_latch;
+assign joy_in = snac ? snac_dat : (mb128_ena & mb128_Active) ? mb128_Data : joy_latch;
 
 assign USER_OUT = snac ? {2'b11, snac_clr, 1'b1, snac_sel, 2'b11} : '1;
 
-wire xe1_trg1;
-wire xe1_trg2;
-wire xe1_runbtn;
-wire xe1_selbtn;
-wire [3:0] xe1_data;
 
 XE1AP #(43) XE1AP		// 43 clock cycles per microsecond
 (
@@ -1216,9 +1223,7 @@ XE1AP #(43) XE1AP		// 43 clock cycles per microsecond
 
 wire [15:0] mb128_dout;
 wire        mb128_dirty;
-wire        mb128_ena = status[21];
-wire        mb128_Active;
-wire  [3:0] mb128_Data;
+assign mb128_ena = status[21];
 
 MB128 MB128
 (
@@ -1247,22 +1252,18 @@ always @(posedge clk_sys) begin
 		bk_pending <= 1'b0;
 end
 
-wire [10:0] bram_addr;
-wire  [7:0] bram_data;
-wire  [7:0] bram_q;
-wire        bram_wr;
 
 wire        format = status[12];
 reg   [3:0] defbram = 4'hF;
 reg  [15:0] defval[4] = '{ 16'h5548, 16'h4D42, 16'h8800, 16'h8010 }; //{ HUBM,0x00881080 };
 
-wire        bk_int = !sd_lba[31:2];
+assign bk_int = !sd_lba[31:2];
 wire [15:0] bk_int_dout;
 
 assign      sd_buff_din = bk_int ? bk_int_dout : mb128_dout;
 
 dpram_difclk #(11,8,10,16) backram
-(
+(.enable_a(1'b1), .cs_a(1'b1), .enable_b(1'b1), .cs_b(1'b1), 
 	.clock0(clk_sys),
    .address_a(bram_addr),
 	.data_a(bram_data),
@@ -1366,6 +1367,13 @@ end
 
 `ifdef DEBUG_BUILD
 
+reg VDC_BG_EN  = 1;
+reg VDC_SPR_EN = 1;
+reg [1:0] VDC_GRID_EN = 2'd0;
+reg CPU_PAUSE_EN = 0;
+reg PSG_EN  = 1;
+reg CDDA_EN = 1;
+reg ADPCM_EN = 1;
 
 wire       pressed = ps2_key[9];
 wire [8:0] code    = ps2_key[8:0];
@@ -1398,4 +1406,5 @@ wire CDDA_EN = 1;
 wire ADPCM_EN = 1;
 
 `endif
+
 endmodule

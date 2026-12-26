@@ -18,6 +18,7 @@ module kv260_core_emu_adapter (
 	input wire SDRAM_READY, input wire SDRAM_ACK, output wire [31:0] DIAG_OUT
 );
 	wire [45:0] emu_hps_bus = HPS_BUS[45:0];
+	wire [3:0] emu_adc_bus = 4'd0;
 	wire [12:0] emu_arx; wire [12:0] emu_ary;
 	assign VIDEO_ARX = emu_arx[12:0];
 	assign VIDEO_ARY = emu_ary[12:0];
@@ -28,7 +29,7 @@ module kv260_core_emu_adapter (
 	wire phy_sdram_clk, phy_sdram_cke, phy_sdram_ncs, phy_sdram_nras, phy_sdram_ncas, phy_sdram_nwe, phy_sdram_dqml, phy_sdram_dqmh;
 	wire [1:0] phy_sdram_ba; wire [12:0] phy_sdram_a; wire [15:0] phy_sdram_dq; wire [15:0] phy_dq_out; wire phy_dq_oe;
 	assign phy_sdram_dq = phy_dq_oe ? phy_dq_out : 16'hZZZZ;
-	kv260_sdram_phy_bridge #(.ROW_LOW(0)) u_sdram_phy (
+	kv260_sdram_phy_bridge #(.MEM_AW(12)) u_sdram_phy (
 		.clk(phy_sdram_clk), .rst(RESET), .sdram_cke(phy_sdram_cke), .sdram_ncs(phy_sdram_ncs),
 		.sdram_nras(phy_sdram_nras), .sdram_ncas(phy_sdram_ncas), .sdram_nwe(phy_sdram_nwe),
 		.sdram_ba(phy_sdram_ba), .sdram_a(phy_sdram_a), .sdram_dqml(phy_sdram_dqml), .sdram_dqmh(phy_sdram_dqmh),
@@ -81,7 +82,7 @@ module kv260_core_emu_adapter (
 		.OSD_STATUS(1'b0),
 		.USER_IN(7'd0),
 		.CLK_AUDIO(CLK_50M),
-		.ADC_BUS(4'd0),
+		.ADC_BUS(emu_adc_bus),
 		.SD_MISO(1'b1),
 		.SD_CD(1'b1)
 	);

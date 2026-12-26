@@ -1,14 +1,14 @@
 {
   "core_id": "tg16",
   "krister_repo": "https://github.com/KriSTer-devel/TurboGrafx16_KriSTer",
-  "name": "TurboGrafx-16 / PC Engine",
+  "name": "TurboGrafx-16 / PC Engine / Super CD-ROM2 (Turbo Duo)",
   "category": "Console",
   "upstream_repo": "https://github.com/MiSTer-devel/TurboGrafx16_MiSTer.git",
   "upstream_commit": "604c8c720826a8114d42942a3836eafb3d6675c9",
   "template_repo": "https://github.com/KriSTer-devel/Template_KriSTer",
   "main_repo": "https://github.com/KriSTer-devel/Main_KriSTer",
   "vivado_tcl": "kv260/build_tg16_kv260.tcl",
-  "rtl_file_count": 14,
+  "rtl_file_count": 17,
   "pll": {
     "vco_mhz": 902.083,
     "err_pct": 0.0084,
@@ -18,6 +18,24 @@
     "clk1_divide": 21,
     "clk2_divide": 11
   },
-  "verification_status": "VERIFIED LIVE HDMI PASS",
-  "hdmi_status": "256x224 @ 59.82 Hz, AXI_ERR=0"
+  "utilization": {
+    "clb_luts": 26798,
+    "clb_luts_pct": 22.88,
+    "clb_registers": 22885,
+    "clb_registers_pct": 9.77,
+    "bram_tiles": 117,
+    "bram_tiles_pct": 81.25,
+    "uram": 30,
+    "uram_pct": 46.88,
+    "dsp48e2": 15,
+    "dsp48e2_pct": 1.2
+  },
+  "timing": {
+    "wns_ns": 0.116,
+    "tns_ns": 0.0,
+    "whs_ns": 0.01,
+    "ths_ns": 0.0
+  },
+  "verification_status": "VERIFIED LIVE HDMI PASS (HuCard + Super CD-ROM2 / CDDA)",
+  "hdmi_status": "270x231 / 360x231 (256/320 active) @ 59.83 Hz, AXI_ERR=0, EXT_BUS SCSI + CDDA verified (.cue/.bin, .cue/.iso/.wav, .chd)"
 }

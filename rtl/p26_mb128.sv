@@ -25,26 +25,28 @@ module MB128
 	input         bk_we,
 	output        logic bk_written
 );
-
-// constants - STATEs
-// STATE GROUP 1 - Request identification
+// Auto-hoisted late localparam/reg/wire decls for Vivado SV
 localparam STATE_IDLE        = 0;
 localparam STATE_A8_A1       = 1;
 localparam STATE_A8_A2       = 2;
-
-// STATE GROUP 2 - Synced; request infromation
 localparam STATE_REQ         = 3;
 localparam STATE_ADDR        = 4;
 localparam STATE_LEN         = 5;
-
-// STATE GROUP 3 - Synced; in-transfer states
 localparam STATE_READ        = 6;
 localparam STATE_READ_TRAIL  = 7;
 localparam STATE_WRITE       = 8;
 localparam STATE_WRITE_TRAIL = 9;
-
 localparam CMD_WRITE         = 0;
 localparam CMD_READ          = 1;
+
+
+// constants - STATEs
+// STATE GROUP 1 - Request identification
+
+// STATE GROUP 2 - Synced; request infromation
+
+// STATE GROUP 3 - Synced; in-transfer states
+
 
 
 // registers
@@ -67,7 +69,7 @@ wire       ram_dout;
 // master storage - should be backed by permanent storage like SDCard
 //
 dpram_difclk #(20,1,16,16) back128_l
-(
+(.enable_a(1'b1), .cs_a(1'b1), .enable_b(1'b1), .cs_b(1'b1), 
 	// Port A for MB128 access
 	//
 	.clock0(clk_sys),
